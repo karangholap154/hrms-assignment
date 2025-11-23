@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organisation {
+  id        Int        @id @default(autoincrement())
+  name      String
+  email     String     @unique
+  password  String
+  createdAt DateTime   @default(now())
+  employees Employee[]
+  teams     Team[]
+}
+
+model Employee {
+  id            Int          @id @default(autoincrement())
+  name          String
+  email         String       @unique
+  organisationId Int
+  organisation  Organisation @relation(fields: [organisationId], references: [id])
+  assignments   Assignment[]
+  createdAt     DateTime     @default(now())
+}
+
+model Team {
+  id            Int          @id @default(autoincrement())
+  name          String
+  organisationId Int
+  organisation  Organisation @relation(fields: [organisationId], references: [id])
+  assignments   Assignment[]
+  createdAt     DateTime     @default(now())
+}
+
+model Assignment {
+  id         Int      @id @default(autoincrement())
+  employee   Employee @relation(fields: [employeeId], references: [id])
+  employeeId Int
+  team       Team     @relation(fields: [teamId], references: [id])
+  teamId     Int
+  createdAt  DateTime @default(now())
+}
+
+model Log {
+  id         Int      @id @default(autoincrement())
+  action     String
+  message    String
+  createdBy  Int
+  createdAt  DateTime @default(now())
+}
